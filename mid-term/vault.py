@@ -1,5 +1,10 @@
 from caesar import decrypt, encrypt
 
+MIN_KEY: int = 1
+MAX_KEY: int = 25
+MAX_ATTEMPTS: int = 3
+CHECK_TEXT: str = "CONTOSO-VAULT"
+
 
 def create_document(
     documents: list[dict],
@@ -11,11 +16,19 @@ def create_document(
         "id": len(documents) + 1,
         "title": title,
         "body": encrypt(body, key),
-        "check": encrypt("CONTOSO-VAULT", key),
+        "check": encrypt(CHECK_TEXT, key),
     }
     documents.append(document)
-
     return document
+
+def check_key(document: dict, key: int) -> bool:
+    return decrypt(document["check"], key) == CHECK_TEXT
+
+def find_document(documents: list[dict], number: int) -> dict | None:
+    for document in documents:
+        if document["id"] == number:
+            return document
+    return None
 
 
 if __name__ == "__main__":
@@ -32,19 +45,45 @@ if __name__ == "__main__":
             title: str = input("Title: ")
             body: str = input("Body: ")
             key: int = int(input("Key: "))
+            while key < MIN_KEY or key > MAX_KEY:
+                print("Key must be from 1 to 25.")
+                key = int(input("Key: "))
             document: dict = create_document(documents, title, body, key)
             number: int = document["id"]
             print(f"Saved document {number}.")
+
         elif choice == "2":
             if len(documents) == 0:
                 print("No documents.")
+            for document in documents:
+                number = document["id"]
+                title = document["title"]
+                print(f"{number}. {title}")
+
+        elif choice == "3":
+            number: int = int(input("ID: "))
+            found: dict | None = find_document(documents, number)
+            if found is None:
+                print("No such document.")
             else:
-                for document in documents:
-                    number = document["id"]
-                    title = document["title"]
-                    print(f"{number}. {title}")
+                attempts: int = 0
+                opened: bool = False
+                while attempts < MAX_ATTEMPTS and not opened:
+                    key: int = int(input("Key: "))
+                    if check_key(found, key):
+                        print("Body: " + decrypt(found["body"],key))
+                        opened = True
+                        
+                    else:
+                        print("Wrong key.")
+                        attempts += 1
+                if not opened:
+                    print("Too many attempts.")
+
         elif choice == "4":
             print("Goodbye.")
             break
         else:
             print("Invalid choice.")
+
+
