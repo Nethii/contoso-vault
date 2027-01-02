@@ -21,6 +21,7 @@ def create_document(
     documents.append(document)
     return document
 
+
 def check_key(document: dict, key: int) -> bool:
     return decrypt(document["check"], key) == CHECK_TEXT
 
@@ -55,10 +56,11 @@ if __name__ == "__main__":
         elif choice == "2":
             if len(documents) == 0:
                 print("No documents.")
-            for document in documents:
-                number = document["id"]
-                title = document["title"]
-                print(f"{number}. {title}")
+            else: 
+                for document in documents:
+                    number = document["id"]
+                    title = document["title"]
+                    print(f"{number}. {title}")
 
         elif choice == "3":
             number: int = int(input("ID: "))
@@ -69,7 +71,7 @@ if __name__ == "__main__":
                 attempts: int = 0
                 opened: bool = False
                 while attempts < MAX_ATTEMPTS and not opened:
-                    key: int = int(input("Key: "))
+                    key = int(input("Key: "))
                     if check_key(found, key):
                         print("Body: " + decrypt(found["body"],key))
                         opened = True
